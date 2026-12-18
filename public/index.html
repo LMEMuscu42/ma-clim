@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ma clim Airton</title>
+<meta name="claude:search" content="Télécommande web pour climatiseur mural Airton, avec la clim affichée en 3D qui réagit en direct. On allume, règle la température, le mode, la ventilation et le balayage des deux unités (étage haut et bas). Interface mobile façon appli iPhone, avec mode démo et connexion au cloud Tuya (Smart Life).">
+<meta name="theme-color" content="#2f7df6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ma clim">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1114);--ink:light-dark(#10161c,#eef2f5);--mute:light-dark(#5b6670,#9aa6b0);--chip:light-dark(#eef1f4,#1c2228);--line:light-dark(#dfe4e9,#262d34);--acc:#2f7df6;--field:#2f7df6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#stage{position:relative;height:52vh;min-height:330px;background:var(--field);transition:background .6s;padding-top:env(safe-area-inset-top);overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#top{position:absolute;inset:env(safe-area-inset-top) 0 auto 0;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;color:#fff;pointer-events:none}
+#top h1{font-size:20px;font-weight:800;margin:0;line-height:1.1}
+#top p{margin:0;font-size:13px;opacity:.85}
+#top button{pointer-events:auto;background:#ffffff2e;width:44px;height:44px;border-radius:22px;display:grid;place-items:center}
+#read{position:absolute;left:18px;bottom:16px;color:#fff;pointer-events:none}
+#read b{font-size:52px;font-weight:800;line-height:1;letter-spacing:-1px}
+#read span{display:block;font-size:15px;font-weight:600;opacity:.9}
+#units{position:absolute;right:16px;bottom:16px;display:flex;background:#00000033;border-radius:24px;padding:4px}
+#units button{min-height:40px;padding:0 16px;border-radius:20px;color:#fff;font-weight:600;background:none}
+#units button[aria-pressed=true]{background:#fff;color:#10161c}
+main{max-width:620px;margin:0 auto;padding:18px 16px calc(28px + env(safe-area-inset-bottom))}
+#row1{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+#power{width:76px;height:76px;border-radius:38px;background:var(--chip);display:grid;place-items:center;transition:.25s}
+#power.on{background:var(--acc);color:#fff;box-shadow:0 8px 24px -8px var(--acc)}
+#temp{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center;background:var(--chip);border-radius:20px;height:76px}
+#temp button{height:76px;font-size:28px;font-weight:600;background:none}
+#temp output{text-align:center;font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+h2{font-size:13px;color:var(--mute);font-weight:600;margin:20px 0 8px}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.seg.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg button{min-height:52px;border-radius:14px;background:var(--chip);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
+.seg button svg{width:20px;height:20px}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+#status{margin-top:22px;font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center}
+#status i{width:8px;height:8px;border-radius:4px;background:#e0a100;flex:none}
+#status.live i{background:#1fae5b}
+#status.err i{background:#e5484d}
+dialog{border:0;border-radius:22px;padding:20px;width:min(92vw,440px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog h3{margin:0 0 4px;font-size:20px}
+dialog p{margin:0 0 14px;font-size:14px;color:var(--mute)}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--ink)}
+.acts{display:flex;gap:8px;margin-top:16px}
+.acts button{flex:1;min-height:46px;border-radius:14px;background:var(--chip);font-weight:600}
+.acts .main{background:var(--acc);color:#fff}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section id="stage">
+  <canvas id="c" aria-label="La clim en 3D. Glisse pour la tourner."></canvas>
+  <div id="top"><div><h1>Ma clim</h1><p id="sub">Étage haut</p></div>
+    <button id="gear" aria-label="Réglages de connexion"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+  <div id="read"><b id="big">21°</b><span id="what">Éteinte</span></div>
+  <div id="units" role="group" aria-label="Choisir la clim">
+    <button data-u="haut" aria-pressed="true">Haut</button><button data-u="bas" aria-pressed="false">Bas</button>
+  </div>
+</section>
+
+<main>
+  <div id="row1">
+    <button id="power" aria-label="Allumer ou éteindre"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button>
+    <div id="temp"><button id="minus" aria-label="Baisser la température">−</button><output id="t">21°C</output><button id="plus" aria-label="Monter la température">+</button></div>
+  </div>
+  <h2>Mode</h2><div class="seg" id="mode"></div>
+  <h2>Ventilation</h2><div class="seg four" id="fan"></div>
+  <h2>Options</h2><div class="seg four" id="opts"></div>
+  <div id="status"><i></i><span id="stxt">Mode démo : rien n'est envoyé à la clim.</span></div>
+</main>
+
+<dialog id="dlg">
+  <form id="cfg" method="dialog">
+    <h3>Connexion à la clim</h3>
+    <p>Tape la clé d'appli (APP_KEY) que tu as inventée. L'adresse est déjà remplie si tu as ouvert l'appli depuis ton relais.</p>
+    <label for="wurl">Adresse du relais</label><input id="wurl" type="url" placeholder="https://ma-clim.xxx.workers.dev" autocomplete="off">
+    <label for="wkey">Clé d'appli</label><input id="wkey" type="password" autocomplete="off">
+    <div class="acts"><button value="cancel" type="submit">Annuler</button><button class="main" id="save" type="submit" value="ok">Enregistrer</button></div>
+  </form>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const MODES = [
+  {k:'auto', n:'Auto', c:'#47586a', i:'<path d="M4 20l8-16 8 16M7 14h10"/>'},
+  {k:'cold', n:'Froid', c:'#2f7df6', i:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/>'},
+  {k:'hot',  n:'Chaud', c:'#f0582b', i:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'},
+  {k:'wet',  n:'Déshum.', c:'#0f9b86', i:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>'},
+  {k:'wind', n:'Ventil.', c:'#7b5cf0', i:'<path d="M3 8h11a3 3 0 1 0-3-3M3 16h15a3 3 0 1 1-3 3M3 12h7"/>'}];
+const FANS = [{k:'auto',n:'Auto'},{k:'low',n:'Doux'},{k:'middle',n:'Moyen'},{k:'high',n:'Fort'}];
+const OPTS = [{k:'swing',n:'Balayage'},{k:'eco',n:'Éco'},{k:'sleep',n:'Nuit'},{k:'health',n:'Santé'}];
+const ico = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+$('mode').innerHTML = MODES.map(m => `<button data-k="${m.k}" aria-pressed="false">${ico(m.i)}${m.n}</button>`).join('');
+$('fan').innerHTML = FANS.map(f => `<button data-k="${f.k}" aria-pressed="false">${f.n}</button>`).join('');
+$('opts').innerHTML = OPTS.map(o => `<button data-k="${o.k}" aria-pressed="false">${o.n}</button>`).join('');
+
+const blank = () => ({power:false, temp:21, mode:'cold', fan:'auto', swing:false, eco:false, sleep:false, health:false, room:null});
+const store = {get(k,d){try{return JSON.parse(localStorage.getItem(k)) ?? d}catch{return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let unit = store.get('clim.unit','haut');
+const units = store.get('clim.units', {haut:blank(), bas:blank()});
+let cfg = store.get('clim.cfg', {url:'', key:''});
+// Servie par le relais lui-même : l'adresse est déjà connue, il ne manque que la clé
+if(!cfg.url && location.hostname.endsWith('.workers.dev')) cfg.url = location.origin;
+const S = () => units[unit];
+
+/* ---------- 3D ---------- */
+const canvas = $('c');
+const R = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(32, 1, .1, 100);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, .9));
+const sun = new THREE.DirectionalLight(0xffffff, .75); sun.position.set(3,5,6); scene.add(sun);
+const ac = new THREE.Group(); scene.add(ac);
+
+// Profil latéral (profondeur x hauteur) extrudé sur la largeur
+const W = 4.6, H = 1.45, D = 1.15;
+const prof = new THREE.Shape();
+prof.moveTo(0, H*.08); prof.lineTo(0, H-.12); prof.quadraticCurveTo(0, H, .12, H);
+prof.lineTo(D-.28, H); prof.quadraticCurveTo(D, H, D, H-.3);
+prof.lineTo(D-.05, .28); prof.quadraticCurveTo(D-.1, 0, D-.38, 0); prof.lineTo(.12, 0); prof.quadraticCurveTo(0,0,0,H*.08);
+const bodyGeo = new THREE.ExtrudeGeometry(prof, {depth:W, bevelEnabled:true, bevelSize:.05, bevelThickness:.05, bevelSegments:4, curveSegments:16});
+bodyGeo.translate(0,0,-W/2); bodyGeo.rotateY(Math.PI/2);
+const shell = new THREE.MeshStandardMaterial({color:0xf6f7f8, roughness:.38, metalness:.02});
+const body = new THREE.Mesh(bodyGeo, shell); body.position.set(0,-H/2,0); ac.add(body);
+// body front faces +z after rotation? rotateY(PI/2) maps x(depth)->-z ; flip so front is +z
+body.rotation.y = Math.PI; body.position.z = 0;
+
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return {t,c,g};}
+// Grille perforée
+const grill = tex(1024,128,(g,w,h)=>{g.fillStyle='#e9ecef';g.fillRect(0,0,w,h);g.fillStyle='#b9c0c7';for(let y=8;y<h;y+=9)for(let x=(y/9%2)*4.5+6;x<w-4;x+=9){g.beginPath();g.arc(x,y,2.1,0,7);g.fill();}});
+const grillMesh = new THREE.Mesh(new THREE.PlaneGeometry(W*.86, .42), new THREE.MeshStandardMaterial({map:grill.t, roughness:.6}));
+grillMesh.position.set(0,-H/2+.42,D+.012); grillMesh.rotation.x = -.18; ac.add(grillMesh);
+// Logo
+const logo = tex(512,96,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#8b949c';g.font='600 56px Manrope, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('AIRTON',w/2,h/2+4);});
+const logoMesh = new THREE.Mesh(new THREE.PlaneGeometry(.75,.14), new THREE.MeshBasicMaterial({map:logo.t, transparent:true}));
+logoMesh.position.set(0,-H/2+.82,D+.04); logoMesh.rotation.x=-.05; ac.add(logoMesh);
+// Petit écran de température
+const disp = tex(256,128,()=>{});
+const dispMesh = new THREE.Mesh(new THREE.PlaneGeometry(.42,.21), new THREE.MeshBasicMaterial({map:disp.t, transparent:true}));
+dispMesh.position.set(W*.36,-H/2+.82,D+.04); dispMesh.rotation.x=-.05; ac.add(dispMesh);
+function drawDisp(){const s=S(),g=disp.g;g.clearRect(0,0,256,128);if(!s.power)return void(disp.t.needsUpdate=true);
+  g.fillStyle=modeOf(s).c;g.shadowColor=g.fillStyle;g.shadowBlur=14;g.font='800 92px Manrope, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s.temp,128,70);g.shadowBlur=0;disp.t.needsUpdate=true;}
+// Volet
+const flapGeo = new THREE.CylinderGeometry(1.6,1.6,W*.9,24,1,true,-.1,.2); flapGeo.rotateZ(Math.PI/2);
+const flap = new THREE.Group(); const flapMesh = new THREE.Mesh(flapGeo, new THREE.MeshStandardMaterial({color:0xeef0f2, roughness:.4, side:THREE.DoubleSide}));
+flapMesh.position.set(0,-.15,-1.6); flap.add(flapMesh); flap.position.set(0,-H/2+.2,D-.2); ac.add(flap);
+// Flux d'air
+const N = 260, pos = new Float32Array(N*3), life = new Float32Array(N);
+const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos,3));
+const dot = tex(64,64,(g)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,64,64);});
+const pm = new THREE.PointsMaterial({size:.13, map:dot.t, transparent:true, depthWrite:false, opacity:.9, color:0xffffff});
+const pts = new THREE.Points(pg, pm); ac.add(pts);
+const spawn = i => {pos[i*3]=(Math.random()-.5)*W*.82;pos[i*3+1]=-H/2-.05;pos[i*3+2]=D-.1;life[i]=Math.random();};
+for(let i=0;i<N;i++){spawn(i);life[i]=Math.random()*1.5;}
+
+let rotY=-.5, rotX=.12, drag=null, flapA=0, t0=performance.now();
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ry:rotY,rx:rotX};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;rotY=drag.ry+(e.clientX-drag.x)*.008;rotX=Math.max(-.3,Math.min(.6,drag.rx+(e.clientY-drag.y)*.005));});
+canvas.addEventListener('pointerup',()=>drag=null);
+const resize = () => {const r=canvas.getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;const fit=Math.max(8.2,2.9/(.287*cam.aspect));cam.position.set(0,.5,fit);cam.lookAt(0,-.25,0);cam.updateProjectionMatrix();};
+new ResizeObserver(resize).observe(canvas);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function frame(now){
+  const dt=Math.min(.05,(now-t0)/1000);t0=now;const s=S();
+  if(!drag && !still) rotY += (Math.sin(now/4000)*.35-.25-rotY)*dt*.6;
+  ac.rotation.set(rotX,rotY,0); ac.position.y = Math.sin(now/1600)*.04;
+  const target = !s.power ? 0 : s.swing ? .55+Math.sin(now/900)*.4 : .7;
+  flapA += (target-flapA)*Math.min(1,dt*4); flap.rotation.x = -flapA;
+  const sp = {auto:1.3,low:.8,middle:1.3,high:2}[s.fan]*(s.sleep?.6:1);
+  pm.opacity += ((s.power?.85:0)-pm.opacity)*Math.min(1,dt*3);
+  if(pm.opacity>.01){for(let i=0;i<N;i++){life[i]+=dt*sp*.7;if(life[i]>1.6){spawn(i);continue;}
+    const sw = s.swing ? Math.sin(now/900+pos[i*3])*.6 : 0;
+    pos[i*3+1]-=dt*sp*(1.1+flapA*.6); pos[i*3+2]+=dt*sp*(1.4+sw*.6); pos[i*3]+= (pos[i*3])*dt*.12;}
+    pg.attributes.position.needsUpdate=true;}
+  R.render(scene,cam); requestAnimationFrame(frame);
+}
+
+/* ---------- UI ---------- */
+const modeOf = s => MODES.find(m=>m.k===s.mode) || MODES[0];
+function paint(){
+  const s=S(), m=modeOf(s), col = s.power ? m.c : '#8b96a1';
+  document.documentElement.style.setProperty('--acc', m.c);
+  document.documentElement.style.setProperty('--field', col);
+  document.querySelector('meta[name=theme-color]').content = col;
+  pm.color.set(s.mode==='hot'?0xffd2b8:s.mode==='wind'?0xe6ddff:0xd6ecff);
+  $('sub').textContent = unit==='haut' ? 'Étage haut' : 'Étage bas';
+  $('big').textContent = s.temp + '°';
+  $('what').textContent = s.power ? `${m.n} · ventilation ${FANS.find(f=>f.k===s.fan).n.toLowerCase()}` + (s.room!=null?` · pièce ${s.room}°`:'') : 'Éteinte' + (s.room!=null?` · pièce ${s.room}°`:'');
+  $('t').textContent = s.temp + '°C';
+  $('power').classList.toggle('on', s.power); $('power').setAttribute('aria-pressed', s.power);
+  for(const b of $('mode').children) b.setAttribute('aria-pressed', b.dataset.k===s.mode);
+  for(const b of $('fan').children) b.setAttribute('aria-pressed', b.dataset.k===s.fan);
+  for(const b of $('opts').children) b.setAttribute('aria-pressed', !!s[b.dataset.k]);
+  for(const b of $('units').children) b.setAttribute('aria-pressed', b.dataset.u===unit);
+  shell.color.set(s.power?0xf8f9fa:0xeceeef);
+  drawDisp(); store.set('clim.units', units); store.set('clim.unit', unit);
+}
+function status(cls, txt){$('status').className=cls;$('stxt').textContent=txt;}
+const live = () => cfg.url && cfg.key;
+
+async function api(path, body){
+  const r = await fetch(cfg.url.replace(/\/$/,'') + path, {method: body?'POST':'GET', headers:{'content-type':'application/json','x-app-key':cfg.key}, body: body?JSON.stringify(body):undefined});
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok || j.ok===false) throw new Error(j.error || ('Erreur ' + r.status));
+  return j;
+}
+let pending = {}, timer;
+function send(patch){
+  Object.assign(S(), patch); paint();
+  if(!live()) return;
+  Object.assign(pending, patch); clearTimeout(timer);
+  status('', 'Envoi…');
+  timer = setTimeout(async()=>{const p=pending;pending={};
+    try{await api('/command',{unit, set:p});status('live','Connectée · commande envoyée');}
+    catch(e){status('err','Pas envoyé : '+e.message);}},350);
+}
+async function pull(){
+  if(!live()) return status('', "Mode démo : rien n'est envoyé à la clim. Touche la roue pour entrer ta clé.");
+  try{const j=await api('/status?unit='+unit);Object.assign(S(), j.state);paint();status('live','Connectée à la clim '+(unit==='haut'?'du haut':'du bas'));}
+  catch(e){status('err','Clim injoignable : '+e.message);}
+}
+
+$('power').onclick = () => send({power:!S().power});
+$('minus').onclick = () => send({temp:Math.max(16,S().temp-1)});
+$('plus').onclick = () => send({temp:Math.min(31,S().temp+1)});
+$('mode').onclick = e => {const b=e.target.closest('button'); if(b) send({mode:b.dataset.k, power:true});};
+$('fan').onclick = e => {const b=e.target.closest('button'); if(b) send({fan:b.dataset.k});};
+$('opts').onclick = e => {const b=e.target.closest('button'); if(b) send({[b.dataset.k]:!S()[b.dataset.k]});};
+$('units').onclick = e => {const b=e.target.closest('button'); if(b){unit=b.dataset.u;paint();pull();}};
+$('gear').onclick = () => {$('wurl').value=cfg.url;$('wkey').value=cfg.key;$('dlg').showModal();};
+$('cfg').addEventListener('submit', e => {if(e.submitter?.value==='ok'){cfg={url:$('wurl').value.trim(), key:$('wkey').value.trim()};store.set('clim.cfg',cfg);pull();}});
+// Raccourcis : ?unit=bas&power=on (pour les Raccourcis iPhone / le widget)
+const q = new URLSearchParams(location.search);
+if(q.get('unit')==='bas'||q.get('unit')==='haut') unit=q.get('unit');
+paint(); pull();
+if(q.get('power')) send({power:q.get('power')==='on'});
+setInterval(()=>{if(!document.hidden) pull();}, 30000);
+document.fonts?.ready.then(()=>{logo.g.clearRect(0,0,512,96);logo.g.fillStyle='#8b949c';logo.g.font='600 56px Manrope, sans-serif';logo.g.textAlign='center';logo.g.textBaseline='middle';logo.g.fillText('AIRTON',256,52);logo.t.needsUpdate=true;drawDisp();});
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
