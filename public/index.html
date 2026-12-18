@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ma clim Airton</title>
-<meta name="claude:search" content="Télécommande web pour climatiseur mural Airton, avec la clim affichée en 3D qui réagit en direct. On allume, règle la température, le mode, la ventilation et le balayage des deux unités (étage haut et bas). Interface mobile façon appli iPhone, avec mode démo et connexion au cloud Tuya (Smart Life). Modèle détaillé : afficheur, ailettes, volet, goulotte.">
+<meta name="claude:search" content="Télécommande web pour climatiseur mural Airton, avec la clim affichée en 3D qui réagit en direct. On allume, règle la température, le mode, la ventilation et le balayage des deux unités (étage haut et bas). Interface mobile façon appli iPhone, avec mode démo et connexion au cloud Tuya (Smart Life). Modèle détaillé : afficheur, ailettes, volet.">
 <meta name="theme-color" content="#2f7df6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -196,8 +196,6 @@ for(let i=0;i<15;i++){const v=box(.012,.17,.24,mat(0xd9dee3),(i/14-.5)*W*.8,B+.0
 const flapGeo = new THREE.CylinderGeometry(1.6,1.6,W*.9,24,1,true,-.1,.2); flapGeo.rotateZ(Math.PI/2);
 const flap = new THREE.Group(); const flapMesh = new THREE.Mesh(flapGeo, mat(0xeef0f2,{roughness:.35,side:THREE.DoubleSide}));
 flapMesh.position.set(0,-.15,-1.6); flap.add(flapMesh); flap.position.set(0,B+.2,D-.2); ac.add(flap);
-// Goulotte blanche qui part vers la droite le long du mur, comme chez toi
-box(3.2,.26,.3,mat(0xf1f2f3,{roughness:.5}),W/2+1.55,B+.14,.16);
 // Ombre douce sur le mur
 const shT = tex(256,256,(g,w,h)=>{const r=g.createRadialGradient(w/2,h/2,4,w/2,h/2,w/2);r.addColorStop(0,'#0000004d');r.addColorStop(1,'#00000000');g.fillStyle=r;g.fillRect(0,0,w,h);});
 plane(7,2.8,new THREE.MeshBasicMaterial({map:shT.t,transparent:true,depthWrite:false}),.25,-.4,-.06);
