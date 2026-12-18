@@ -41,7 +41,17 @@ async function hmac(secret, msg) {
 
 let cached = { token: null, until: 0 };
 
+// Appel Tuya ; si le jeton a expiré (codes 1010/1011), on en redemande un et on réessaie une fois
 async function tuya(env, method, path, body) {
+  try { return await tuyaOnce(env, method, path, body); }
+  catch (e) {
+    if (path.startsWith('/v1.0/token') || !e.expired) throw e;
+    cached.token = null;
+    return tuyaOnce(env, method, path, body);
+  }
+}
+
+async function tuyaOnce(env, method, path, body) {
   const t = Date.now().toString();
   const nonce = crypto.randomUUID();
   const raw = body ? JSON.stringify(body) : '';
@@ -54,8 +64,9 @@ async function tuya(env, method, path, body) {
   const r = await fetch((env.TUYA_HOST || 'https://openapi.tuyaeu.com') + path, { method, headers, body: raw || undefined });
   const j = await r.json();
   if (!j.success) {
-    if (!isToken && /token/i.test(j.msg || '')) cached.token = null;
-    throw new Error(`Tuya ${j.code}: ${j.msg}`);
+    const err = new Error(`Tuya ${j.code}: ${j.msg}`);
+    err.expired = !isToken && (j.code === 1010 || j.code === 1011 || /token/i.test(j.msg || ''));
+    throw err;
   }
   return j.result;
 }
@@ -98,6 +109,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     const url = new URL(req.url);
     const key = req.headers.get('x-app-key') || url.searchParams.get('key');
+    if (!env.TUYA_ID || !env.TUYA_SECRET) return json({ ok: false, error: 'TUYA_ID / TUYA_SECRET manquants dans Cloudflare' }, 500);
     if (!env.APP_KEY || key !== env.APP_KEY) return json({ ok: false, error: 'clé d’appli incorrecte' }, 401);
     try {
       let unit = url.searchParams.get('unit');

@@ -10,7 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ma clim">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -112,8 +113,9 @@ $('opts').innerHTML = OPTS.map(o => `<button data-k="${o.k}" aria-pressed="false
 
 const blank = () => ({power:false, temp:21, mode:'cold', fan:'auto', swing:false, eco:false, sleep:false, health:false, room:null});
 const store = {get(k,d){try{return JSON.parse(localStorage.getItem(k)) ?? d}catch{return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let unit = store.get('clim.unit','haut');
-const units = store.get('clim.units', {haut:blank(), bas:blank()});
+let unit = store.get('clim.unit','haut') === 'bas' ? 'bas' : 'haut';
+const saved = store.get('clim.units', {});
+const units = {haut:{...blank(), ...saved.haut}, bas:{...blank(), ...saved.bas}};
 let cfg = store.get('clim.cfg', {url:'', key:''});
 // Servie par le relais lui-même : l'adresse est déjà connue, il ne manque que la clé
 if(!cfg.url && location.hostname.endsWith('.workers.dev')) cfg.url = location.origin;
@@ -245,7 +247,7 @@ function paint(){
   pm.color.set(s.mode==='hot'?0xffd2b8:s.mode==='wind'?0xe6ddff:0xd6ecff);
   $('sub').textContent = unit==='haut' ? 'Étage haut' : 'Étage bas';
   $('big').textContent = s.temp + '°';
-  $('what').textContent = s.power ? `${m.n} · ventilation ${FANS.find(f=>f.k===s.fan).n.toLowerCase()}` + (s.room!=null?` · pièce ${s.room}°`:'') : 'Éteinte' + (s.room!=null?` · pièce ${s.room}°`:'');
+  $('what').textContent = s.power ? `${m.n} · ventilation ${(FANS.find(f=>f.k===s.fan)||FANS[0]).n.toLowerCase()}` + (s.room!=null?` · pièce ${s.room}°`:'') : 'Éteinte' + (s.room!=null?` · pièce ${s.room}°`:'');
   $('t').textContent = s.temp + '°C';
   $('power').classList.toggle('on', s.power); $('power').setAttribute('aria-pressed', s.power);
   for(const b of $('mode').children) b.setAttribute('aria-pressed', b.dataset.k===s.mode);
@@ -264,19 +266,33 @@ async function api(path, body){
   if(!r.ok || j.ok===false) throw new Error(j.error || ('Erreur ' + r.status));
   return j;
 }
-let pending = {}, timer;
-function send(patch){
-  Object.assign(S(), patch); paint();
-  if(!live()) return;
-  Object.assign(pending, patch); clearTimeout(timer);
-  status('', 'Envoi…');
-  timer = setTimeout(async()=>{const p=pending;pending={};
-    try{await api('/command',{unit, set:p});status('live','Connectée · commande envoyée');}
-    catch(e){status('err','Pas envoyé : '+e.message);}},350);
+// Les commandes sont regroupées 350 ms puis envoyées à la clim qui était affichée au moment de l'appui
+let pending = {}, pendingUnit = null, timer = null, busy = 0, lastSend = 0, edits = 0;
+async function flush(){
+  clearTimeout(timer); timer = null;
+  const p = pending, u = pendingUnit; pending = {}; pendingUnit = null;
+  if(!u || !Object.keys(p).length) return;
+  busy++; lastSend = Date.now();
+  try{await api('/command',{unit:u, set:p});status('live','Connectée · commande envoyée');}
+  catch(e){status('err','Pas envoyé : '+e.message);}
+  finally{busy--;}
 }
+function send(patch){
+  Object.assign(S(), patch); paint(); edits++;
+  if(!live()) return;
+  if(pendingUnit && pendingUnit !== unit) flush();
+  pendingUnit = unit; Object.assign(pending, patch); clearTimeout(timer);
+  status('', 'Envoi…');
+  timer = setTimeout(flush, 350);
+}
+// Ne garde que les valeurs connues (le relais peut ne pas tout renvoyer)
+const merge = (s, st) => {for(const [k,v] of Object.entries(st||{})) if(v!==undefined && v!==null || k==='room') s[k]=v;};
 async function pull(){
   if(!live()) return status('', "Mode démo : rien n'est envoyé à la clim. Touche la roue pour entrer ta clé.");
-  try{const j=await api('/status?unit='+unit);Object.assign(S(), j.state);paint();status('live','Connectée à la clim '+(unit==='haut'?'du haut':'du bas'));}
+  if(timer || busy || Date.now()-lastSend < 4000) return; // ne pas écraser une commande en cours
+  const u = unit, e0 = edits;
+  try{const j=await api('/status?unit='+u);if(edits!==e0) return; // une commande a été donnée pendant la lecture
+    merge(units[u], j.state);if(u===unit)paint();status('live','Connectée à la clim '+(u==='haut'?'du haut':'du bas'));}
   catch(e){status('err','Clim injoignable : '+e.message);}
 }
 
@@ -286,7 +302,7 @@ $('plus').onclick = () => send({temp:Math.min(31,S().temp+1)});
 $('mode').onclick = e => {const b=e.target.closest('button'); if(b) send({mode:b.dataset.k, power:true});};
 $('fan').onclick = e => {const b=e.target.closest('button'); if(b) send({fan:b.dataset.k});};
 $('opts').onclick = e => {const b=e.target.closest('button'); if(b) send({[b.dataset.k]:!S()[b.dataset.k]});};
-$('units').onclick = e => {const b=e.target.closest('button'); if(b){unit=b.dataset.u;paint();pull();}};
+$('units').onclick = e => {const b=e.target.closest('button'); if(b && b.dataset.u!==unit){if(timer) flush(); unit=b.dataset.u;paint();pull();}};
 $('gear').onclick = () => {$('wurl').value=cfg.url;$('wkey').value=cfg.key;$('dlg').showModal();};
 $('cfg').addEventListener('submit', e => {if(e.submitter?.value==='ok'){cfg={url:$('wurl').value.trim(), key:$('wkey').value.trim()};store.set('clim.cfg',cfg);pull();}});
 // Raccourcis : ?unit=bas&power=on (pour les Raccourcis iPhone / le widget)

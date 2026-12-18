@@ -44,7 +44,7 @@ function drawAC(s, color) {
   d.drawTextInRect('AIRTON', new Rect(40, 56, 220, 14));
   if (s && s.power) {
     d.setTextColor(new Color(color)); d.setFont(Font.boldSystemFont(14)); d.setTextAlignedRight();
-    d.drawTextInRect(String(s.temp), new Rect(200, 52, 50, 18));
+    d.drawTextInRect(String(s.temp ?? ''), new Rect(200, 52, 50, 18));
     d.setStrokeColor(new Color('#ffffff', 0.85)); d.setLineWidth(4);
     for (let i = 0; i < 4; i++) {
       const x = 80 + i * 46, p = new Path();
@@ -77,7 +77,7 @@ const img = w.addImage(drawAC(s, m[1])); img.centerAlignImage();
 w.addSpacer(2);
 
 const row = w.addStack(); row.bottomAlignContent();
-const big = row.addText(s ? `${s.temp}°` : '–');
+const big = row.addText(s?.temp != null ? `${s.temp}°` : '–');
 big.font = Font.heavySystemFont(30); big.textColor = Color.white();
 row.addSpacer();
 if (s?.room != null) { const r = row.addText(`pièce ${s.room}°`); r.font = Font.mediumSystemFont(12); r.textColor = new Color('#ffffff', 0.85); }
