@@ -4,88 +4,121 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Ma télé Fire TV</title>
-<meta name="claude:search" content="Télécommande pour Fire TV sur téléphone, sur fond nuit avec une télé dessinée qui réagit à chaque touche. Grand pavé directionnel ou pavé tactile à glisser, retour, accueil, menu, lecture, avance et retour rapide, raccourcis Prime Video, Netflix, Disney+ et YouTube, et clavier pour écrire sur la télé. Mode démo dans le navigateur, vraie commande via l'appli Scriptable sur iPhone.">
-<meta name="theme-color" content="#0b1220">
+<meta name="claude:search" content="Télécommande pour Fire TV sur téléphone, sur fond nuit, avec une télé réaliste dont la lumière d'ambiance suit l'écran et réagit à chaque touche. Pavé directionnel lumineux ou pavé tactile à glisser, retour, accueil, menu, lecture, avance et retour rapide, raccourcis Prime Video, Netflix, Disney+ et YouTube, et clavier pour écrire sur la télé. Mode démo dans le navigateur, vraie commande via l'appli Scriptable sur iPhone.">
+<meta name="theme-color" content="#070b14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--ink:#eef3f8;--mute:#93a1b3;--chip:#172133;--chip2:#1f2b40;--line:#26334a;--acc:#35c8ff;--ok:#3ddc97;--bad:#ff6b6b}
+@property --glow{syntax:'<color>';inherits:true;initial-value:#2f7df6}
+:root{color-scheme:dark;--bg:#070b14;--ink:#f1f5fb;--mute:#8c9ab0;--line:#ffffff14;--acc:#2f7df6;--acc2:#38d0ff;--ok:#3ddc97;--bad:#ff6b6b;--glow:#2f7df6}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip}
+body{margin:0;color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;background:radial-gradient(130% 60% at 50% 0%,color-mix(in srgb,var(--glow) 26%,#070b14) 0%,#070b14 62%) fixed,#070b14;transition:--glow .8s}
 button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;touch-action:manipulation}
-button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
 svg{display:block}
-#app{max-width:460px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 18px calc(26px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 12px}
-h1{font-size:32px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.5px}
-#st{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--mute);font-weight:600}
-#st i{width:9px;height:9px;border-radius:5px;background:var(--mute)}
-#st.ok i{background:var(--ok);box-shadow:0 0 10px var(--ok)}#st.bad i{background:var(--bad)}#st.demo i{background:#f5b94a}
-.round{width:46px;height:46px;border-radius:23px;background:var(--chip);display:grid;place-items:center;flex:none}
+#app{max-width:440px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 4px}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.8px}
+#st{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:4px 12px 4px 10px;border-radius:20px;background:#ffffff0d;border:1px solid var(--line);font-size:13px;color:#c7d2e2;font-weight:600}
+#st i{width:8px;height:8px;border-radius:4px;background:var(--mute)}
+#st.ok i{background:var(--ok);box-shadow:0 0 0 3px #3ddc9733}#st.bad i{background:var(--bad);box-shadow:0 0 0 3px #ff6b6b33}#st.demo i{background:#f5b94a;box-shadow:0 0 0 3px #f5b94a33}
+.round{width:48px;height:48px;border-radius:24px;background:linear-gradient(180deg,#1d2739,#121a29);border:1px solid var(--line);display:grid;place-items:center;flex:none;color:#cdd7e6}
+
 /* La télé */
-#tv{position:relative;margin:4px 6px 0;aspect-ratio:16/9.6}
-#frame{position:absolute;inset:0 0 7% 0;border-radius:14px;background:linear-gradient(160deg,#2a3446,#0d121c);padding:3.2%;box-shadow:0 18px 40px -18px #000,inset 0 1px 0 #ffffff22}
-#scr{position:relative;width:100%;height:100%;border-radius:6px;overflow:hidden;background:#05080e;transition:background .4s}
-#tv:after{content:"";position:absolute;left:38%;right:38%;bottom:0;height:9%;border-radius:0 0 8px 8px;background:linear-gradient(#1a2130,#0c1018)}
-#tv:before{content:"";position:absolute;left:8%;right:8%;bottom:-6px;height:12px;border-radius:50%;background:#000;opacity:.45;filter:blur(6px)}
-#off{position:absolute;inset:0;display:grid;place-items:center;color:#55637a;font-weight:600;font-size:14px;transition:opacity .4s}
-#ui{position:absolute;inset:0;padding:7% 6%;opacity:0;transition:opacity .4s;background:radial-gradient(120% 90% at 20% 0%,#1d3557 0%,#0a1426 60%)}
-#scr.on #ui{opacity:1}#scr.on #off{opacity:0}
-#ui b{display:block;font-size:clamp(11px,3.2vw,15px);font-weight:800;margin-bottom:5%}
-.row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4%;margin-bottom:6%}
-.row span{aspect-ratio:16/10;border-radius:4px;background:#ffffff1c;transition:transform .15s,box-shadow .15s}
-.row span.f{transform:scale(1.13);box-shadow:0 0 0 2px #fff,0 6px 14px #0009}
-#splash{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:clamp(18px,6vw,28px);opacity:0;transition:opacity .35s;pointer-events:none}
+#tv{position:relative;margin:22px 4px 0}
+#halo{position:absolute;inset:-14% -10% -4%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--glow) 55%,transparent),transparent);opacity:.75;pointer-events:none;transition:opacity .6s}
+#tv.off #halo{opacity:0}
+#frame{position:relative;aspect-ratio:16/9;border-radius:10px;padding:1.4%;background:linear-gradient(180deg,#30384a,#151a24 40%,#0b0e15);box-shadow:0 1px 0 #ffffff26 inset,0 30px 50px -24px #000}
+#scr{position:relative;width:100%;height:100%;border-radius:4px;overflow:hidden;background:#020306;container-type:inline-size}
+#gloss{position:absolute;inset:0;background:linear-gradient(115deg,#ffffff12 0%,#ffffff05 38%,transparent 38.2%);pointer-events:none;z-index:5}
+#stand{display:flex;justify-content:center}
+#stand:before{content:"";width:30%;height:10px;margin-top:-1px;border-radius:0 0 6px 6px;background:linear-gradient(#202737,#0c1018)}
+#ui{position:absolute;inset:0;padding:3.6cqw 4.6cqw;transform-origin:center;transition:transform .45s cubic-bezier(.5,0,.3,1),opacity .45s;background:#0a0f1a}
+#tv.off #ui,#tv.off #splash{transform:scaleY(.005) scaleX(.6);opacity:0}
+#nav{display:flex;gap:4cqw;align-items:center;font-size:3.1cqw;font-weight:700;color:#ffffff99}
+#nav b{color:#fff}#nav span:last-child{margin-left:auto;font-weight:600}
+#hero{position:relative;height:17cqw;margin:2.4cqw 0 2.8cqw;border-radius:2cqw;overflow:hidden;background:linear-gradient(160deg,#ff9a5a,#3b1f6e)}
+#hero:before{content:"";position:absolute;width:13cqw;height:13cqw;right:10cqw;top:1.6cqw;border-radius:50%;background:radial-gradient(#fff3d6,#ffd08a88 60%,transparent 62%)}
+#hero:after{content:"";position:absolute;inset:0;background:linear-gradient(172deg,transparent 62%,#0007 62.3%),linear-gradient(transparent 50%,#000a)}
+#hero p{position:absolute;left:3cqw;bottom:2.4cqw;margin:0;z-index:1;font-size:4.2cqw;font-weight:800;line-height:1;color:#fff}
+#hero p small{display:block;font-size:2.6cqw;font-weight:600;opacity:.8;margin-top:1cqw}
+.row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2.2cqw;margin-bottom:2.4cqw}
+.t{aspect-ratio:16/9;border-radius:1.4cqw;transition:transform .18s,box-shadow .18s;position:relative}
+.t.f{transform:scale(1.14);z-index:2;box-shadow:0 0 0 .6cqw #fff,0 2cqw 4cqw #000c}
+#splash{position:absolute;inset:0;display:grid;place-items:center;font-size:7cqw;opacity:0;transition:opacity .35s,transform .45s;pointer-events:none;z-index:3}
 #splash.v{opacity:1}
-#toast{position:absolute;left:50%;bottom:9%;transform:translate(-50%,8px);background:#000b;padding:4px 12px;border-radius:20px;font-size:13px;font-weight:600;white-space:nowrap;opacity:0;transition:.25s}
+#splash span{transform:scale(.8);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+#splash.v span{transform:scale(1.25)}
+#toast{position:absolute;left:50%;bottom:6%;z-index:4;transform:translate(-50%,6px);background:#000c;border:1px solid #ffffff26;padding:.6cqw 2.6cqw;border-radius:20px;font-size:max(12px,3cqw);font-weight:700;white-space:nowrap;opacity:0;transition:.25s}
 #toast.v{opacity:1;transform:translate(-50%,0)}
-/* Rangée du haut */
-#top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 6px}
-#pw{width:56px;height:56px;border-radius:28px;background:var(--chip);color:#ff7a7a;display:grid;place-items:center}
-#pw.on{color:var(--ok)}
-#modes{display:flex;background:var(--chip);border-radius:24px;padding:4px}
-#modes button{min-height:40px;padding:0 14px;border-radius:20px;font-size:14px;font-weight:600;color:var(--mute)}
-#modes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#kbd{width:56px;height:56px;border-radius:28px;background:var(--chip);display:grid;place-items:center}
-/* Pavé */
-#pad{position:relative;width:min(78vw,290px);aspect-ratio:1;margin:12px auto 22px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#22304a,#131c2c 70%);box-shadow:0 22px 40px -20px #000,inset 0 1px 0 #ffffff1a,inset 0 -6px 14px #0006;touch-action:none}
-#pad .d{position:absolute;display:grid;place-items:center;color:#c9d6e6;width:30%;height:30%}
+
+/* La télécommande */
+#remote{margin-top:26px;padding:20px 18px 22px;border-radius:34px;background:linear-gradient(180deg,#121a29,#0b111c);border:1px solid var(--line);box-shadow:0 1px 0 #ffffff12 inset,0 30px 60px -30px #000}
+#top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cap{width:52px;height:52px;border-radius:26px;display:grid;place-items:center;flex:none;background:linear-gradient(180deg,#1f293c,#151d2c);border:1px solid var(--line);box-shadow:0 6px 14px -8px #000;transition:transform .1s}
+.cap:active{transform:scale(.93)}
+#pw{color:#ff7d7d}#pw.on{color:var(--ok)}
+#modes{display:flex;background:#0a0f19;border:1px solid var(--line);border-radius:24px;padding:4px}
+#modes button{min-height:40px;padding:0 15px;border-radius:20px;font-size:14px;font-weight:700;color:var(--mute);transition:background .2s,color .2s}
+#modes button[aria-pressed=true]{background:linear-gradient(180deg,#3489ff,#2468d6);color:#fff;box-shadow:0 6px 16px -6px #2f7df6}
+
+#pad{position:relative;width:min(72vw,270px);aspect-ratio:1;margin:22px auto 24px;border-radius:50%;background:radial-gradient(circle at 50% 22%,#263350,#141c2c 62%,#0e1522);box-shadow:0 26px 40px -22px #000,0 0 0 1px #ffffff14 inset,0 -8px 18px #0008 inset;touch-action:none}
+#ring{position:absolute;inset:0;border-radius:50%;opacity:0;transition:opacity .25s;-webkit-mask:radial-gradient(closest-side,transparent 86%,#000 87%,#000 99%,transparent);mask:radial-gradient(closest-side,transparent 86%,#000 87%,#000 99%,transparent)}
+#ring.v{opacity:1;transition:opacity .05s}
+#pad .d{position:absolute;display:grid;place-items:center;color:#9fb0c8;width:30%;height:30%;transition:color .15s}
 #pad .d svg{transition:transform .12s}
-#pad .d.p svg{transform:scale(.8);color:var(--acc)}
+#pad .d.p{color:var(--acc2)}#pad .d.p svg{transform:scale(.82)}
 #u{top:0;left:35%}#dn{bottom:0;left:35%}#l{left:0;top:35%}#r{right:0;top:35%}
-#ok{position:absolute;inset:29%;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2b3a57,#18233a);box-shadow:0 8px 18px -6px #000,inset 0 1px 0 #ffffff22;font-weight:800;font-size:18px;letter-spacing:.5px;transition:transform .1s}
-#ok.p{transform:scale(.94);background:var(--acc);color:#04121c}
+#ok{position:absolute;inset:30%;border-radius:50%;background:radial-gradient(circle at 50% 28%,#34446a,#1b2640 70%);box-shadow:0 10px 20px -8px #000,0 0 0 1px #ffffff1f inset,0 1px 0 #ffffff30 inset;font-weight:800;font-size:19px;letter-spacing:1px;color:#e6edf7;transition:transform .1s,box-shadow .15s}
+#ok.p{transform:scale(.94);background:radial-gradient(circle at 50% 28%,#59b8ff,#2f7df6 70%);color:#fff;box-shadow:0 0 30px -4px #38d0ff}
 #pad.touch .d,#pad.touch #ok{opacity:0;pointer-events:none}
-#hint{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:var(--mute);font-size:14px;padding:22%}
+#hint{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:var(--mute);font-size:14px;font-weight:600;padding:24%}
 #pad.touch #hint{display:grid}
-#dot{position:absolute;width:56px;height:56px;margin:-28px;border-radius:50%;background:radial-gradient(var(--acc),transparent 70%);opacity:0;pointer-events:none}
-/* Touches */
+#dot{position:absolute;width:70px;height:70px;margin:-35px;border-radius:50%;background:radial-gradient(#38d0ffaa,#38d0ff00 70%);opacity:0;pointer-events:none}
+
 .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
-.keys button{height:58px;border-radius:29px;background:var(--chip);display:grid;place-items:center;transition:transform .1s,background .15s}
-.keys button:active,.keys button.p{transform:scale(.95);background:var(--chip2)}
-h2{font-size:14px;color:var(--mute);font-weight:600;margin:22px 0 10px}
+.keys button{height:56px;border-radius:28px;display:grid;place-items:center;color:#d5deeb;background:linear-gradient(180deg,#1d2638,#141c2b);border:1px solid var(--line);box-shadow:0 8px 16px -12px #000;transition:transform .1s,color .15s}
+.keys button:active{transform:scale(.95);color:var(--acc2)}
+.keys button.play{background:linear-gradient(180deg,#3489ff,#2468d6);color:#fff;border-color:#ffffff2a;box-shadow:0 10px 24px -10px #2f7df6}
+.keys button.play:active{color:#fff}
+
+h2{font-size:14px;color:var(--mute);font-weight:700;margin:24px 2px 12px}
 #apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#apps button{height:56px;border-radius:16px;font-weight:800;font-size:17px;transition:transform .1s}
+#apps button{position:relative;height:60px;border-radius:18px;font-size:19px;overflow:hidden;box-shadow:0 12px 22px -14px #000;transition:transform .1s}
+#apps button:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#ffffff24,transparent 50%);pointer-events:none}
 #apps button:active{transform:scale(.96)}
+.pv{display:block;font-weight:800;letter-spacing:-.3px;line-height:1}.pv i{display:block;width:44%;height:6px;margin:1px auto 0;border-bottom:2.5px solid #7fd0ff;border-radius:0 0 50% 50%}
+.nf{display:block;font-weight:800;letter-spacing:1px;transform:scaleY(1.2)}
+.dp{font-weight:700;font-style:italic;letter-spacing:-.4px}
+.yt{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;letter-spacing:-.8px}
+
 /* Feuilles */
-dialog{width:min(100%,460px);max-width:100%;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;background:#121b2b;color:var(--ink);padding:20px 18px calc(22px + env(safe-area-inset-bottom))}
-dialog::backdrop{background:#000a}
-dialog h3{margin:0 0 4px;font-size:22px;font-weight:800}
-dialog p{margin:6px 0 14px;color:var(--mute);font-size:15px}
-label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:14px 0 6px}
-input{-webkit-user-select:text;user-select:text;width:100%;height:50px;border-radius:14px;border:1px solid var(--line);background:#0b1220;color:var(--ink);font:600 17px Manrope,system-ui,sans-serif;padding:0 14px}
-#pin{letter-spacing:12px;text-align:center;font-size:26px}
-.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.b{flex:1 1 140px;min-height:48px;border-radius:14px;background:var(--chip2);font-weight:700;padding:0 14px}
-.b.main{background:var(--acc);color:#04121c}
+dialog{width:min(100%,440px);max-width:100%;margin:auto auto 0;border:1px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;background:#0f1726;color:var(--ink);padding:10px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -20px 60px #0009}
+dialog[open]{animation:up .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+dialog::backdrop{background:#02040acc}
+.grab{width:40px;height:5px;border-radius:3px;background:#ffffff26;margin:0 auto 14px}
+dialog h3{margin:0;font-size:26px;line-height:1.1;font-weight:800;letter-spacing:-.4px}
+dialog p{margin:6px 0 4px;color:var(--mute);font-size:15px}
+.step{display:flex;gap:12px;margin-top:18px}
+.step>b{flex:none;width:28px;height:28px;border-radius:14px;display:grid;place-items:center;background:#2f7df622;color:#7fb2ff;font-size:14px}
+.step>div{flex:1}
+.step h4{margin:2px 0 8px;font-size:16px}
+input{-webkit-user-select:text;user-select:text;width:100%;height:52px;border-radius:16px;border:1px solid #ffffff1f;background:#070b14;color:var(--ink);font:600 17px Manrope,system-ui,sans-serif;padding:0 16px}
+#pin{letter-spacing:18px;text-align:center;font-size:28px;font-weight:800;padding-left:34px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.b{flex:1 1 130px;min-height:48px;border-radius:16px;background:#1c263a;border:1px solid var(--line);font-weight:700;padding:0 14px}
+.b.main{background:linear-gradient(180deg,#3489ff,#2468d6);border-color:#ffffff2a;color:#fff}
 #found{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-#found button{min-height:40px;padding:0 14px;border-radius:20px;background:var(--chip2);font-weight:600}
-#msg{min-height:22px;font-size:14px;font-weight:600;margin-top:12px}
+#found:empty{display:none}
+#found button{min-height:40px;padding:0 14px;border-radius:20px;background:#2f7df622;color:#a9cbff;font-weight:700}
+#msg{min-height:22px;font-size:14px;font-weight:700;margin-top:14px}
 #msg.ok{color:var(--ok)}#msg.bad{color:var(--bad)}
-small{display:block;color:var(--mute);font-size:13px;margin-top:16px;line-height:1.45}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+small{display:block;color:var(--mute);font-size:13px;margin-top:12px;line-height:1.45}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -101,87 +134,110 @@ small{display:block;color:var(--mute);font-size:13px;margin-top:16px;line-height
   </header>
 
   <div id="tv" aria-hidden="true">
-    <div id="frame"><div id="scr" class="on">
-      <div id="off">En veille</div>
-      <div id="ui"><b>Accueil</b><div class="row" id="r0"></div><div class="row" id="r1"></div></div>
-      <div id="splash"></div>
+    <div id="halo"></div>
+    <div id="frame"><div id="scr">
+      <div id="ui">
+        <div id="nav"><b>Accueil</b><span>Films</span><span>Séries</span><span>Applis</span><span id="clock"></span></div>
+        <div id="hero"><p><span id="heroT">À la une</span><small>Sélection du soir</small></p></div>
+        <div class="row" id="r0"></div><div class="row" id="r1"></div>
+      </div>
+      <div id="splash"><span></span></div>
       <div id="toast"></div>
+      <div id="gloss"></div>
     </div></div>
+    <div id="stand"></div>
   </div>
 
-  <div id="top">
-    <button id="pw" class="on" aria-label="Allumer ou mettre en veille">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg>
-    </button>
-    <div id="modes" role="group" aria-label="Mode du pavé">
-      <button id="mArrows" aria-pressed="true">Flèches</button>
-      <button id="mTouch" aria-pressed="false">Glisser</button>
+  <section id="remote">
+    <div id="top">
+      <button class="cap on" id="pw" aria-label="Allumer ou mettre en veille">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg>
+      </button>
+      <div id="modes" role="group" aria-label="Mode du pavé">
+        <button id="mArrows" aria-pressed="true">Flèches</button>
+        <button id="mTouch" aria-pressed="false">Glisser</button>
+      </div>
+      <button class="cap" id="kbd" aria-label="Écrire sur la télé">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"/></svg>
+      </button>
     </div>
-    <button id="kbd" aria-label="Écrire sur la télé">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"/></svg>
-    </button>
-  </div>
 
-  <div id="pad">
-    <button class="d" id="u" data-k="dpad_up" aria-label="Haut"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 6l7 9H5z"/></svg></button>
-    <button class="d" id="r" data-k="dpad_right" aria-label="Droite"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M18 12l-9 7V5z"/></svg></button>
-    <button class="d" id="dn" data-k="dpad_down" aria-label="Bas"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 18l-7-9h14z"/></svg></button>
-    <button class="d" id="l" data-k="dpad_left" aria-label="Gauche"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 12l9-7v14z"/></svg></button>
-    <button id="ok" data-k="select">OK</button>
-    <div id="hint">Glisse pour bouger, touche pour valider</div>
-    <div id="dot"></div>
-  </div>
+    <div id="pad">
+      <div id="ring"></div>
+      <button class="d" id="u" data-k="dpad_up" aria-label="Haut"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 7l6 8H6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+      <button class="d" id="r" data-k="dpad_right" aria-label="Droite"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M17 12l-8 6V6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+      <button class="d" id="dn" data-k="dpad_down" aria-label="Bas"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17l-6-8h12z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+      <button class="d" id="l" data-k="dpad_left" aria-label="Gauche"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7 12l8-6v12z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+      <button id="ok" data-k="select">OK</button>
+      <div id="hint">Glisse pour bouger, touche pour valider</div>
+      <div id="dot"></div>
+    </div>
 
-  <div class="keys">
-    <button data-k="back" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-    <button data-k="home" aria-label="Accueil"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
-    <button data-k="menu" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <button data-m="back" aria-label="Retour rapide"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M11 6v12L3 12zM20 6v12l-8-6z"/></svg></button>
-    <button data-m="play" aria-label="Lecture ou pause"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5v14l9-7z"/><rect x="14" y="5" width="3" height="14" rx="1"/><rect x="19" y="5" width="3" height="14" rx="1"/></svg></button>
-    <button data-m="forward" aria-label="Avance rapide"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M13 6v12l8-6zM4 6v12l8-6z"/></svg></button>
-  </div>
+    <div class="keys">
+      <button data-k="back" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button data-k="home" aria-label="Accueil"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
+      <button data-k="menu" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <button data-m="back" aria-label="Retour rapide"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M11 6v12L3 12zM20 6v12l-8-6z"/></svg></button>
+      <button data-m="play" class="play" aria-label="Lecture ou pause"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5v14l9-7z"/><rect x="14" y="5" width="3" height="14" rx="1"/><rect x="19" y="5" width="3" height="14" rx="1"/></svg></button>
+      <button data-m="forward" aria-label="Avance rapide"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M13 6v12l8-6zM4 6v12l8-6z"/></svg></button>
+    </div>
 
-  <h2>Applis</h2>
-  <div id="apps"></div>
+    <h2>Applis</h2>
+    <div id="apps"></div>
+  </section>
 </div>
 
 <dialog id="setup">
+  <div class="grab"></div>
   <h3>Relier le Fire TV</h3>
-  <p>Ton iPhone et le Fire TV doivent être sur le Wi-Fi de la Livebox. Rien ne sort de chez toi.</p>
-  <label for="ip">Adresse du Fire TV</label>
-  <input id="ip" inputmode="decimal" placeholder="192.168.1.23" autocomplete="off">
-  <div class="btns"><button class="b" id="scan">Chercher tout seul</button><button class="b" id="saveIp">Enregistrer</button></div>
-  <div id="found"></div>
-  <label for="pin">Code affiché sur la télé</label>
-  <div class="btns" style="margin-top:0"><button class="b main" id="showPin">Afficher le code sur la télé</button></div>
-  <input id="pin" inputmode="numeric" maxlength="4" placeholder="····" autocomplete="one-time-code" style="margin-top:10px">
-  <div class="btns"><button class="b main" id="verify">Valider le code</button><button class="b" id="close1">Fermer</button></div>
+  <p>L'iPhone et le Fire TV doivent être sur le Wi-Fi de la Livebox. Rien ne sort de chez toi.</p>
+  <div class="step"><b>1</b><div>
+    <h4>Trouver le Fire TV</h4>
+    <input id="ip" inputmode="decimal" placeholder="192.168.1.23" autocomplete="off" aria-label="Adresse du Fire TV">
+    <div class="btns"><button class="b" id="scan">Chercher</button><button class="b" id="saveIp">Enregistrer</button></div>
+    <div id="found"></div>
+  </div></div>
+  <div class="step"><b>2</b><div>
+    <h4>Taper le code de la télé</h4>
+    <button class="b main" id="showPin" style="width:100%">Afficher le code sur la télé</button>
+    <input id="pin" inputmode="numeric" maxlength="4" placeholder="····" autocomplete="one-time-code" aria-label="Code à 4 chiffres" style="margin-top:10px">
+    <div class="btns"><button class="b main" id="verify">Valider le code</button><button class="b" id="close1">Fermer</button></div>
+  </div></div>
   <div id="msg" role="status"></div>
-  <small>L'adresse est dans le Fire TV : Paramètres, Mon Fire TV, À propos, Réseau. Le volume reste sur la vraie télécommande : le Fire TV ne le partage pas sur le réseau.</small>
+  <small>L'adresse est aussi dans le Fire TV : Paramètres, Mon Fire TV, À propos, Réseau. Le volume reste sur la vraie télécommande, le Fire TV ne le partage pas sur le réseau.</small>
 </dialog>
 
 <dialog id="type">
+  <div class="grab"></div>
   <h3>Écrire sur la télé</h3>
   <p>Ouvre d'abord une barre de recherche sur la télé, puis tape ici.</p>
-  <input id="txt" placeholder="Nom d'un film, d'une série…" autocomplete="off" enterkeyhint="send">
+  <input id="txt" placeholder="Nom d'un film, d'une série…" autocomplete="off" enterkeyhint="send" style="margin-top:14px">
   <div class="btns"><button class="b main" id="sendTxt">Envoyer</button><button class="b" id="close2">Fermer</button></div>
 </dialog>
 
 <script>
 {
 const $ = id => document.getElementById(id);
+const YT = '<svg width="28" height="20" viewBox="0 0 28 20"><rect width="28" height="20" rx="6" fill="#ff0033"/><path d="M11 5.5l7.5 4.5-7.5 4.5z" fill="#fff"/></svg>';
 const APPS = [
-  {n:'prime video', bg:'#1a73e8', fg:'#fff', pk:['com.amazon.avod','com.amazon.cloud9','com.amazon.firebat']},
-  {n:'NETFLIX', bg:'#f4f4f4', fg:'#e50914', pk:['com.netflix.ninja']},
-  {n:'Disney+', bg:'#0e4d5c', fg:'#fff', pk:['com.disney.disneyplus']},
-  {n:'YouTube', bg:'#e62117', fg:'#fff', pk:['com.amazon.firetv.youtube']}
+  {n:'Prime Video', h:'<span class="pv">prime video<i></i></span>', bg:'linear-gradient(180deg,#1f8bff,#0f5fd6)', c:'#1a73e8', fg:'#fff', pk:['com.amazon.avod','com.amazon.cloud9','com.amazon.firebat']},
+  {n:'Netflix', h:'<span class="nf">NETFLIX</span>', bg:'#141414', c:'#e50914', fg:'#e50914', pk:['com.netflix.ninja']},
+  {n:'Disney+', h:'<span class="dp">Disney+</span>', bg:'linear-gradient(160deg,#1b6f86,#0b3a52)', c:'#1b6f86', fg:'#fff', pk:['com.disney.disneyplus']},
+  {n:'YouTube', h:'<span class="yt">'+YT+'YouTube</span>', bg:'#fff', c:'#ff0033', fg:'#111', pk:['com.amazon.firetv.youtube']}
 ];
-const LABEL = {dpad_up:'Haut',dpad_down:'Bas',dpad_left:'Gauche',dpad_right:'Droite',select:'OK',home:'Accueil',back:'Retour',menu:'Menu',play:'Lecture / pause',forward:'Avance rapide',rew:'Retour rapide'};
+const LABEL = {dpad_up:'Haut',dpad_down:'Bas',dpad_left:'Gauche',dpad_right:'Droite',select:'OK',home:'Accueil',back:'Retour',menu:'Menu',play:'Lecture / pause',forward:'Avance rapide',rew:'Retour rapide',wake:'Réveil'};
+$('apps').innerHTML = APPS.map((a,i)=>`<button data-a="${i}" aria-label="${a.n}" style="background:${a.bg};color:${a.fg}">${a.h}</button>`).join('');
 
-$('apps').innerHTML = APPS.map((a,i)=>`<button data-a="${i}" style="background:${a.bg};color:${a.fg}">${a.n}</button>`).join('');
-const tiles = ['#e0475b','#f5a623','#3ddc97','#35c8ff','#8f7bff','#ff8fab','#5ad1c9','#ffd166','#4f8cff','#c77dff'];
-$('r0').innerHTML = tiles.slice(0,5).map(c=>`<span style="background:${c}55"></span>`).join('');
-$('r1').innerHTML = tiles.slice(5).map(c=>`<span style="background:${c}55"></span>`).join('');
+/* Affiches de démo */
+const POST = [
+  ['#ff7a59','#7b2ff7','Nuit d\'été'],['#00c9a7','#1e3a8a','Océan'],['#f9d423','#ff4e50','Désert'],['#43cea2','#185a9d','Montagnes'],['#ee9ca7','#5b247a','Aurore'],
+  ['#2f7df6','#0b1a3a','Polar'],['#f857a6','#ff5858','Comédie'],['#56ab2f','#1d3b1d','Forêt'],['#ffb347','#8e3b0a','Western'],['#8e9eab','#2c3e50','Brume']
+];
+const tileBg = ([a,b]) => `radial-gradient(circle at 72% 32%,#fff7 0 11%,transparent 12%),linear-gradient(168deg,transparent 60%,#0005 60.5%),linear-gradient(160deg,${a},${b})`;
+$('r0').innerHTML = POST.slice(0,5).map(p=>`<span class="t" style="background:${tileBg(p)}"></span>`).join('');
+$('r1').innerHTML = POST.slice(5).map(p=>`<span class="t" style="background:${tileBg(p)}"></span>`).join('');
+const tick = () => { const d = new Date(); $('clock').textContent = d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'); };
+tick(); setInterval(tick, 30000);
 
 /* ---------- pont avec Scriptable (vraie commande) ou démo ---------- */
 let native = false, state = {ip:'', paired:false};
@@ -203,26 +259,42 @@ function status(txt, cls) {
   if (!txt) {
     if (!native) { txt = 'Démo, rien n\'est envoyé'; cls = 'demo'; }
     else if (!state.paired) { txt = 'Pas encore relié'; cls = 'bad'; }
-    else { txt = 'Fire TV ' + state.ip; cls = 'ok'; }
+    else { txt = 'Fire TV relié'; cls = 'ok'; }
   }
   st.className = cls; st.lastChild.textContent = txt;
 }
 status();
 
 /* ---------- la télé dessinée ---------- */
-let focus = 0, tvOn = true, tt;
-const show = () => document.querySelectorAll('.row span').forEach((s,i)=>s.classList.toggle('f', i===focus));
+let focus = 0, tvOn = true, tt, rt;
+const glow = c => document.documentElement.style.setProperty('--glow', c);
+function show() {
+  document.querySelectorAll('.t').forEach((s,i)=>s.classList.toggle('f', i===focus));
+  const p = POST[focus]; $('hero').style.background = `linear-gradient(160deg,${p[0]},${p[1]})`;
+  $('heroT').textContent = p[2]; glow(p[0]);
+}
 show();
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('v'); clearTimeout(tt); tt = setTimeout(()=>e.classList.remove('v'), 900); }
-function splash(a) { const s = $('splash'); s.textContent = a ? a.n : ''; s.style.background = a ? a.bg : ''; s.style.color = a ? a.fg : ''; s.classList.toggle('v', !!a); }
+function splash(a) {
+  const s = $('splash');
+  if (a) { s.firstChild.innerHTML = a.h; s.style.background = a.bg; s.style.color = a.fg; glow(a.c); }
+  else show();
+  s.classList.toggle('v', !!a);
+}
+const ANG = {dpad_up:0,dpad_right:90,dpad_down:180,dpad_left:270};
+function ring(k) {
+  const r = $('ring'); r.style.background = `conic-gradient(from ${ANG[k]-35}deg,transparent 0deg,#38d0ff 35deg,transparent 70deg)`;
+  r.classList.add('v'); clearTimeout(rt); rt = setTimeout(()=>r.classList.remove('v'), 220);
+}
 function mirror(k) {
-  if (!tvOn && k !== 'wake') return;
+  if (k in ANG) ring(k);
+  if (!tvOn) return;
   if (k==='dpad_right' && focus%5<4) focus++;
   if (k==='dpad_left' && focus%5>0) focus--;
   if (k==='dpad_down' && focus<5) focus+=5;
   if (k==='dpad_up' && focus>=5) focus-=5;
-  if (k==='home' || k==='back') splash(null);
-  show(); toast(LABEL[k] || k);
+  if (k==='home' || k==='back') splash(null); else if (k in ANG) show();
+  if (LABEL[k]) toast(LABEL[k]);
 }
 
 /* ---------- envoi ---------- */
@@ -238,15 +310,13 @@ async function send(type, data, k) {
 const key = k => send('key', {action:k}, k);
 const media = m => send('media', {action:m}, m==='back'?'rew':m);
 
-/* touches simples */
-document.querySelectorAll('[data-k]').forEach(b => {
-  if (b.closest('#pad')) return;
-  b.addEventListener('click', () => key(b.dataset.k));
-});
+document.querySelectorAll('.keys [data-k]').forEach(b => b.addEventListener('click', () => key(b.dataset.k)));
 document.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => media(b.dataset.m)));
 $('apps').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  const a = APPS[b.dataset.a]; splash(a); toast(a.n);
+  const a = APPS[b.dataset.a];
+  if (!tvOn) $('pw').click();
+  splash(a); toast(a.n);
   send('app', {pk:a.pk}, '');
 });
 
@@ -265,16 +335,16 @@ pad.querySelectorAll('[data-k]').forEach(b => {
 });
 
 /* mode glisser */
-let sx, sy, moved, hold;
+let sx, sy, moved;
 const dot = $('dot');
+const place = e => { const r = pad.getBoundingClientRect(); dot.style.left = (e.clientX-r.left)+'px'; dot.style.top = (e.clientY-r.top)+'px'; };
 pad.addEventListener('pointerdown', e => {
   if (!pad.classList.contains('touch')) return;
-  pad.setPointerCapture(e.pointerId); sx = e.clientX; sy = e.clientY; moved = false;
-  const r = pad.getBoundingClientRect(); dot.style.left = (e.clientX-r.left)+'px'; dot.style.top = (e.clientY-r.top)+'px'; dot.style.opacity = 1;
+  pad.setPointerCapture(e.pointerId); sx = e.clientX; sy = e.clientY; moved = false; place(e); dot.style.opacity = 1;
 });
 pad.addEventListener('pointermove', e => {
   if (!pad.classList.contains('touch') || sx == null) return;
-  const r = pad.getBoundingClientRect(); dot.style.left = (e.clientX-r.left)+'px'; dot.style.top = (e.clientY-r.top)+'px';
+  place(e);
   const dx = e.clientX - sx, dy = e.clientY - sy;
   if (Math.hypot(dx,dy) > 34) {
     moved = true;
@@ -295,9 +365,9 @@ try { if (localStorage.tvMode === 't') mode(true); } catch(e) {}
 /* marche / veille */
 $('pw').onclick = async () => {
   tvOn = !tvOn;
-  $('pw').classList.toggle('on', tvOn); $('scr').classList.toggle('on', tvOn); if (!tvOn) splash(null);
+  $('pw').classList.toggle('on', tvOn); $('tv').classList.toggle('off', !tvOn);
+  if (!tvOn) { $('splash').classList.remove('v'); glow('#1a2233'); } else show();
   await send(tvOn ? 'wake' : 'sleep', {}, tvOn ? 'wake' : '');
-  if (tvOn) toast('Réveil');
 };
 
 /* écrire */
@@ -312,6 +382,7 @@ const msg = (t, c='') => { $('msg').textContent = t; $('msg').className = c; };
 function openSetup() { $('ip').value = state.ip || ''; msg(native ? '' : 'Démo : dans l\'appli Scriptable, ces boutons parlent vraiment au Fire TV.'); if (!$('setup').open) $('setup').showModal(); }
 $('gear').onclick = openSetup;
 $('close1').onclick = () => $('setup').close();
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 $('saveIp').onclick = async () => { state.ip = $('ip').value.trim(); await call('setIp', {ip:state.ip}); msg('Adresse enregistrée', 'ok'); status(); };
 $('scan').onclick = async () => {
   msg('Je cherche sur la Livebox… (10 s environ)');
