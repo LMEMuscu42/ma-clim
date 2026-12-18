@@ -2,7 +2,7 @@
 
 Une télécommande pour le Fire TV, avec une télé dessinée qui réagit à chaque touche : pavé
 directionnel (ou mode « Glisser » façon pavé tactile), OK, retour, accueil, menu, lecture/pause,
-avance et retour rapide, veille/réveil, raccourcis Prime Video, Netflix, Disney+, YouTube, et un
+avance et retour rapide, veille/réveil, raccourcis Prime Video, Netflix, TiviMate, YouTube, et un
 clavier pour écrire une recherche sur la télé depuis le téléphone.
 
 ```
@@ -33,7 +33,7 @@ les envoyer, et affiche la même interface qu'une appli.
 - Écran d'accueil → widget **Scriptable** → choisis « Ma télé ». En petit : ouvre la
   télécommande. En moyen : lecture/pause, accueil, veille, Netflix.
 - Raccourcis → *Run Script* (Scriptable) → « Ma télé » avec le paramètre `play`, `home`,
-  `back`, `sleep`, `wake`, `netflix`, `youtube`, `prime` ou `disney`. Nomme le raccourci
+  `back`, `sleep`, `wake`, `netflix`, `youtube`, `prime` ou `tivimate`. Nomme le raccourci
   « Pause la télé » et Siri le fait.
 
 ## Limites

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Ma télé Fire TV</title>
-<meta name="claude:search" content="Télécommande pour Fire TV sur téléphone, sur fond nuit, avec une télé réaliste dont la lumière d'ambiance suit l'écran et réagit à chaque touche. Pavé directionnel lumineux ou pavé tactile à glisser, retour, accueil, menu, lecture, avance et retour rapide, raccourcis Prime Video, Netflix, Disney+ et YouTube, et clavier pour écrire sur la télé. Mode démo dans le navigateur, vraie commande via l'appli Scriptable sur iPhone.">
+<meta name="claude:search" content="Télécommande pour Fire TV sur téléphone, sur fond nuit, avec une télé réaliste dont la lumière d'ambiance suit l'écran et réagit à chaque touche. Pavé directionnel lumineux ou pavé tactile à glisser, retour, accueil, menu, lecture, avance et retour rapide, raccourcis Prime Video, Netflix, TiviMate et YouTube, et clavier pour écrire sur la télé. Mode démo dans le navigateur, vraie commande via l'appli Scriptable sur iPhone.">
 <meta name="theme-color" content="#070b14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -92,7 +92,7 @@ h2{font-size:14px;color:var(--mute);font-weight:700;margin:24px 2px 12px}
 #apps button:active{transform:scale(.96)}
 .pv{display:block;font-weight:800;letter-spacing:-.3px;line-height:1}.pv i{display:block;width:44%;height:6px;margin:1px auto 0;border-bottom:2.5px solid #7fd0ff;border-radius:0 0 50% 50%}
 .nf{display:block;font-weight:800;letter-spacing:1px;transform:scaleY(1.2)}
-.dp{font-weight:700;font-style:italic;letter-spacing:-.4px}
+.tm{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;letter-spacing:-.3px}.tm svg{color:#7aa2ff}
 .yt{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;letter-spacing:-.8px}
 
 /* Feuilles */
@@ -222,7 +222,7 @@ const YT = '<svg width="28" height="20" viewBox="0 0 28 20"><rect width="28" hei
 const APPS = [
   {n:'Prime Video', h:'<span class="pv">prime video<i></i></span>', bg:'linear-gradient(180deg,#1f8bff,#0f5fd6)', c:'#1a73e8', fg:'#fff', pk:['com.amazon.avod','com.amazon.cloud9','com.amazon.firebat']},
   {n:'Netflix', h:'<span class="nf">NETFLIX</span>', bg:'#141414', c:'#e50914', fg:'#e50914', pk:['com.netflix.ninja']},
-  {n:'Disney+', h:'<span class="dp">Disney+</span>', bg:'linear-gradient(160deg,#1b6f86,#0b3a52)', c:'#1b6f86', fg:'#fff', pk:['com.disney.disneyplus']},
+  {n:'TiviMate', h:'<span class="tm"><svg width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="1.5" y="4" width="19" height="12.5" rx="3"/><path d="M7 1l4 3 4-3"/></svg>TiviMate</span>', bg:'linear-gradient(160deg,#2b3550,#141a2b)', c:'#4c7dff', fg:'#fff', pk:['ar.tvplayer.tv']},
   {n:'YouTube', h:'<span class="yt">'+YT+'YouTube</span>', bg:'#fff', c:'#ff0033', fg:'#111', pk:['com.amazon.firetv.youtube']}
 ];
 const LABEL = {dpad_up:'Haut',dpad_down:'Bas',dpad_left:'Gauche',dpad_right:'Droite',select:'OK',home:'Accueil',back:'Retour',menu:'Menu',play:'Lecture / pause',forward:'Avance rapide',rew:'Retour rapide',wake:'Réveil'};

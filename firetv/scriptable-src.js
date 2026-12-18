@@ -5,7 +5,7 @@
 //
 // Lancer le script : la télécommande s'ouvre.
 // En widget : petit = ouvre la télécommande ; moyen = 4 boutons rapides.
-// Depuis Raccourcis / Siri : paramètre = home, back, play, sleep, wake, netflix, youtube, prime, disney…
+// Depuis Raccourcis / Siri : paramètre = home, back, play, sleep, wake, netflix, youtube, prime, tivimate…
 
 const API_KEY = "0987654321"; // clé fixe de l'appli Fire TV (ce n'est pas un secret)
 const KC = Keychain;
@@ -16,7 +16,7 @@ let TOKEN = get("firetv_token");
 const APPS = {
   prime: ["com.amazon.avod", "com.amazon.cloud9", "com.amazon.firebat"],
   netflix: ["com.netflix.ninja"],
-  disney: ["com.disney.disneyplus"],
+  tivimate: ["ar.tvplayer.tv"],
   youtube: ["com.amazon.firetv.youtube"],
 };
 
