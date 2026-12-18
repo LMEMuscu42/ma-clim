@@ -240,6 +240,7 @@ function paint(){
   const s=S(), m=modeOf(s), col = s.power ? m.c : '#8b96a1';
   document.documentElement.style.setProperty('--acc', m.c);
   document.documentElement.style.setProperty('--field', col);
+  $('stage').style.backgroundColor = col; // Safari iOS ne repeint pas toujours le fond quand seule la variable change
   document.querySelector('meta[name=theme-color]').content = col;
   pm.color.set(s.mode==='hot'?0xffd2b8:s.mode==='wind'?0xe6ddff:0xd6ecff);
   $('sub').textContent = unit==='haut' ? 'Étage haut' : 'Étage bas';
